@@ -131,41 +131,28 @@
 }
 
 .hero-stage {
+  position: relative;
   width: 100%;
   max-width: 620px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: clamp(22px, 7vh, 56px);
-  transition: padding-top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hero-stage.phase-emerging,
-.hero-stage.phase-opened {
-  padding-top: 0;
 }
 
 .hero-stage__header {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
   text-align: center;
-  max-height: 120px;
-  margin-bottom: clamp(24px, 5vh, 48px);
-  overflow: hidden;
-  transition:
-    opacity 0.4s ease,
-    transform 0.45s ease,
-    max-height 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    margin-bottom 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 8;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.45s ease;
 }
 
 .hero-stage:not(.phase-closed) .hero-stage__header {
   opacity: 0;
   transform: translateY(-10px);
-}
-
-.hero-stage.phase-emerging .hero-stage__header,
-.hero-stage.phase-opened .hero-stage__header {
-  max-height: 0;
-  margin-bottom: 0;
 }
 
 .hero-stage__subheading {
@@ -185,83 +172,82 @@
   color: var(--ink-primary);
 }
 
-/* Shared physical coordinate space for Envelope + Paper */
+/* Shared flat stacking context for Envelope Layers + Scalloped Paper */
 .envelope-assembly {
   position: relative;
   width: 100%;
-  height: 238px;
+  height: 620px;
   overflow: visible;
   transition: height 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+
+  --env-x: 0px;
+  --env-y: 210px;
+  --env-scale: 1;
 }
 
-.hero-stage.phase-emerging .envelope-assembly,
+.hero-stage.phase-pulling .envelope-assembly {
+  height: 676px;
+  --env-x: 0px;
+  --env-y: 452px;
+  --env-scale: 1;
+}
+
+.hero-stage.phase-settling .envelope-assembly,
 .hero-stage.phase-opened .envelope-assembly {
   height: calc(min(324px, 85vw) * 620 / 360);
+  --env-x: 42px;
+  --env-y: 148px;
+  --env-scale: 0.84;
 }
 
 @media (min-width: 640px) {
-  .hero-stage.phase-emerging .envelope-assembly,
+  .envelope-assembly {
+    height: 640px;
+    --env-y: 200px;
+  }
+
+  .hero-stage.phase-pulling .envelope-assembly {
+    height: 706px;
+    --env-x: 0px;
+    --env-y: 482px;
+    --env-scale: 1;
+  }
+
+  .hero-stage.phase-settling .envelope-assembly,
   .hero-stage.phase-opened .envelope-assembly {
     height: calc(430px * 620 / 360);
+    --env-x: 112px;
+    --env-y: 222px;
+    --env-scale: 1.14;
   }
 }
 
-/* Persistent Envelope Shell */
-.env-shell {
+/* Synchronized rigid envelope layers — NO parent wrapper creating a stacking trap */
+.env-layer {
   position: absolute;
   left: 50%;
-  top: 12px;
+  top: 0;
   width: min(320px, 84vw);
   aspect-ratio: 320 / 216;
-  transform: translateX(-50%) scale(1);
   transform-origin: center center;
-  perspective: 1100px;
-  z-index: 2;
-  filter: drop-shadow(0 16px 32px rgba(87, 56, 64, 0.2));
-  transition:
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.6s ease;
+  transform: translate(calc(-50% + var(--env-x)), var(--env-y)) scale(var(--env-scale));
+  transition: transform 0.88s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-.env-shell.is-clickable {
-  cursor: pointer;
+/* Hover lift only when closed */
+.hero-stage.phase-closed .envelope-assembly:has(.env-front-pocket:hover) .env-layer {
+  transform: translate(calc(-50% + var(--env-x)), calc(var(--env-y) - 4px)) scale(var(--env-scale));
 }
 
-.env-shell.is-clickable:hover {
-  transform: translateX(-50%) translateY(-4px) scale(1);
-}
-
-.env-shell.is-clickable:focus-visible {
-  outline: 2px solid var(--accent-rosewood);
-  outline-offset: 8px;
-  border-radius: 8px;
-}
-
-/* Resting right-peeking position behind the scalloped card */
-.hero-stage.phase-emerging .env-shell,
-.hero-stage.phase-opened .env-shell {
-  top: 148px;
-  transform: translateX(-20%) scale(0.84);
-  filter: drop-shadow(0 12px 26px rgba(87, 56, 64, 0.16));
-}
-
-@media (min-width: 640px) {
-  .hero-stage.phase-emerging .env-shell,
-  .hero-stage.phase-opened .env-shell {
-    top: 222px;
-    transform: translateX(-14%) scale(1.14);
-  }
-}
-
-.env-back {
-  position: absolute;
-  inset: 0;
+/* 1. Back interior & striped liner (z=1) */
+.env-back-layer {
+  z-index: 1;
   border-radius: 6px;
   background: var(--surface-envelope-ivory);
   border: 1px solid #e4ced1;
   overflow: hidden;
-  z-index: 1;
+  box-shadow: 0 16px 34px rgba(87, 56, 64, 0.18);
 }
 
 .env-back-liner {
@@ -277,6 +263,22 @@
   opacity: 0.92;
 }
 
+/* 2. 3D Hinged Top Flap (z=6 closed -> drops behind paper to z=1 once past 90deg) */
+.env-flap-carrier {
+  z-index: 6;
+  perspective: 1100px;
+  transition:
+    transform 0.88s cubic-bezier(0.22, 1, 0.36, 1),
+    z-index 0s linear 0s;
+}
+
+.hero-stage:not(.phase-closed) .env-flap-carrier {
+  z-index: 1;
+  transition:
+    transform 0.88s cubic-bezier(0.22, 1, 0.36, 1),
+    z-index 0s linear 0.22s;
+}
+
 .env-flap-pivot {
   position: absolute;
   top: 0;
@@ -285,8 +287,7 @@
   height: 59%;
   transform-origin: top center;
   transform-style: preserve-3d;
-  transition: transform 0.6s cubic-bezier(0.28, 0.84, 0.42, 1);
-  z-index: 6;
+  transition: transform 0.56s cubic-bezier(0.28, 0.84, 0.42, 1);
 }
 
 .env-flap-outer,
@@ -302,14 +303,22 @@
 
 .hero-stage:not(.phase-closed) .env-flap-pivot {
   transform: rotateX(180deg);
-  z-index: 1;
 }
 
-.env-pocket-front {
-  position: absolute;
-  inset: 0;
+/* 3. Opaque Front V-Pocket (z=4 — always in front of paper during pull-out!) */
+.env-front-pocket {
   z-index: 4;
-  pointer-events: none;
+}
+
+.env-front-pocket.is-clickable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.env-front-pocket.is-clickable:focus-visible {
+  outline: 2px solid var(--accent-rosewood);
+  outline-offset: 8px;
+  border-radius: 8px;
 }
 
 .env-dear-label {
@@ -321,11 +330,16 @@
   font-style: italic;
   font-size: 15px;
   color: var(--ink-secondary);
-  transition: opacity 0.35s ease;
+  transition: opacity 0.3s ease;
 }
 
 .hero-stage:not(.phase-closed) .env-dear-label {
   opacity: 0;
+}
+
+/* 4. Dusty-Rose Wax Seal (z=7) */
+.env-wax-seal-carrier {
+  z-index: 7;
 }
 
 .env-wax-seal {
@@ -335,13 +349,11 @@
   width: 48px;
   height: 48px;
   transform: translate(-50%, -50%);
-  z-index: 7;
   display: flex;
   align-items: center;
   justify-content: center;
   filter: drop-shadow(0 3px 6px rgba(87, 51, 59, 0.24));
-  transition: transform 0.32s ease, opacity 0.25s ease;
-  pointer-events: none;
+  transition: transform 0.3s ease, opacity 0.24s ease;
 }
 
 .hero-stage:not(.phase-closed) .env-wax-seal {
@@ -358,7 +370,7 @@
   line-height: 1;
 }
 
-/* Single Persistent Scalloped Paper with All Embedded Text */
+/* 5. Single Persistent Scalloped Paper (z=3 behind V-pocket -> z=6 in front once clear) */
 .paper-carrier {
   position: absolute;
   left: 50%;
@@ -369,47 +381,58 @@
   z-index: 3;
   pointer-events: none;
 
-  /* Closed: tucked cleanly behind front pocket inside envelope */
+  /* Closed: tucked cleanly inside the envelope behind .env-front-pocket */
   opacity: 0;
-  transform: translate(-50%, 24px) scale(0.66);
-  clip-path: inset(0% 0% 62% 0%);
+  transform: translate(-50%, 222px) scale(0.72);
+  clip-path: inset(0% 0% 54% 0%);
 
   transition:
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s ease,
-    clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.88s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    clip-path 0.82s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Opening: paper with full text glides UP out of the striped pocket while still behind V-flap */
+/* Opening: stays hidden behind front pocket until flap swings open */
 .hero-stage.phase-opening .paper-carrier {
   opacity: 1;
-  transform: translate(-50%, -108px) scale(0.74);
-  clip-path: inset(0% 0% 38% 0%);
-  transition-delay: 0.22s, 0.2s, 0.22s;
 }
 
-/* Emerging & Opened: paper clears the pocket rim, steps forward, and settles smoothly */
-.hero-stage.phase-emerging .paper-carrier,
+/* Pulling: paper glides 100% up and out from BEHIND .env-front-pocket (z=3 < z=4) */
+.hero-stage.phase-pulling .paper-carrier {
+  z-index: 3;
+  opacity: 1;
+  transform: translate(-50%, 24px) scale(0.74);
+  clip-path: inset(0% 0% 0% 0%);
+}
+
+/* Settling & Opened: paper is 100% clear of envelope -> steps forward (z=6) and settles smoothly */
+.hero-stage.phase-settling .paper-carrier,
 .hero-stage.phase-opened .paper-carrier {
   z-index: 6;
   opacity: 1;
   pointer-events: auto;
   clip-path: inset(0% 0% 0% 0%);
   transform: translate(calc(-50% - 3.5%), 0px) scale(1);
-  transition-delay: 0s;
 }
 
 @media (min-width: 640px) {
   .paper-carrier {
     width: 430px;
+    transform: translate(-50%, 212px) scale(0.62);
+    clip-path: inset(0% 0% 56% 0%);
   }
 
   .hero-stage.phase-opening .paper-carrier {
-    transform: translate(-50%, -142px) scale(0.68);
-    clip-path: inset(0% 0% 42% 0%);
+    transform: translate(-50%, 212px) scale(0.62);
+    clip-path: inset(0% 0% 56% 0%);
   }
 
-  .hero-stage.phase-emerging .paper-carrier,
+  .hero-stage.phase-pulling .paper-carrier {
+    transform: translate(-50%, 8px) scale(0.62);
+    clip-path: inset(0% 0% 0% 0%);
+  }
+
+  .hero-stage.phase-settling .paper-carrier,
   .hero-stage.phase-opened .paper-carrier {
     transform: translate(calc(-50% - 56px), 0px) scale(1);
   }
@@ -437,14 +460,16 @@
   text-align: center;
 }
 
-/* Cue & Footer below closed envelope */
+/* Cue & Footer positioned cleanly around closed envelope */
 .hero-stage__cue {
-  margin-top: 28px;
-  max-height: 60px;
-  transition:
-    opacity 0.3s ease,
-    max-height 0.6s ease,
-    margin-top 0.6s ease;
+  position: absolute;
+  top: 454px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 8;
+  transition: opacity 0.3s ease;
 }
 
 .hero-cue-btn {
@@ -473,30 +498,22 @@
 }
 
 .hero-stage__footer {
-  margin-top: clamp(48px, 12vh, 110px);
-  max-height: 40px;
+  position: absolute;
+  top: 562px;
+  left: 0;
+  right: 0;
+  text-align: center;
   font-size: 14px;
   font-weight: 500;
   color: var(--ink-secondary);
-  transition:
-    opacity 0.3s ease,
-    max-height 0.6s ease,
-    margin-top 0.6s ease;
+  z-index: 8;
+  transition: opacity 0.3s ease;
 }
 
 .hero-stage:not(.phase-closed) .hero-stage__cue,
 .hero-stage:not(.phase-closed) .hero-stage__footer {
   opacity: 0;
   pointer-events: none;
-}
-
-.hero-stage.phase-emerging .hero-stage__cue,
-.hero-stage.phase-opened .hero-stage__cue,
-.hero-stage.phase-emerging .hero-stage__footer,
-.hero-stage.phase-opened .hero-stage__footer {
-  max-height: 0;
-  margin-top: 0;
-  overflow: hidden;
 }
 
 /* Below-the-fold scrollable content reveal */
@@ -1172,7 +1189,8 @@
   .hero-stage,
   .hero-stage__header,
   .envelope-assembly,
-  .env-shell,
+  .env-layer,
+  .env-flap-carrier,
   .env-flap-pivot,
   .env-wax-seal,
   .paper-carrier,
