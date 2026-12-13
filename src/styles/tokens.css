@@ -1,0 +1,57 @@
+:root {
+  --surface-linen-bg: #e8d7d8;
+  --surface-linen-light: #f1e3e4;
+  --surface-linen-mid: #dec9cb;
+  --surface-linen-end: #ebdcdd;
+  --surface-paper-cream: #fdf9f8;
+  --surface-envelope-ivory: #f8eeef;
+  --surface-envelope-fold: #f2e4e6;
+  --surface-envelope-flap: #fbf4f5;
+  --surface-liner-stripe-dark: #dfbfc3;
+  --surface-liner-stripe-light: #faf2f3;
+  --surface-liner-pinstripe: #cfa9af;
+
+  --ink-primary: #4d383b;
+  --ink-secondary: #84666b;
+  --ink-muted: #a98c90;
+
+  --accent-rose: #c8949b;
+  --accent-blush: #f0d5d8;
+  --accent-rosewood: #6b444c;
+  --accent-rosewood-hover: #58353c;
+
+  --border-hairline: #e8d4d7;
+  --border-divider: #efe1e3;
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Great Vibes", "Brush Script MT", cursive;
+  --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --shadow-paper: 0 12px 28px rgba(87, 56, 64, 0.14), 0 2px 6px rgba(87, 56, 64, 0.07);
+  --shadow-card: 0 10px 26px rgba(87, 56, 64, 0.10);
+  --shadow-envelope: 0 14px 32px rgba(87, 56, 64, 0.18);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  overflow-x: clip;
+  background-color: var(--surface-linen-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input {
+  font-family: inherit;
+}
