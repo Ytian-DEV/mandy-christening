@@ -2,14 +2,39 @@ import { useState } from "react";
 import { BotanicalBackdrop } from "./components/BotanicalBackdrop";
 import { CelebrationDetails } from "./components/CelebrationDetails";
 import { EnvelopeStage } from "./components/EnvelopeStage";
+import { KeepsakeModal } from "./components/KeepsakeModal";
 import { LocationMapCard } from "./components/LocationMapCard";
 import { PhotoGallery } from "./components/PhotoGallery";
+import { RsvpSection, type AttendanceChoice } from "./components/RsvpSection";
 import { ScallopedLaceCard } from "./components/ScallopedLaceCard";
 import { INVITATION_COPY } from "./data/invitation";
+import { renderKeepsakeCard, type KeepsakeResult } from "./utils/renderKeepsakeCard";
 import "./styles/invitation.css";
 
 export default function App() {
   const [isOpened, setIsOpened] = useState(false);
+  const [guestName, setGuestName] = useState("");
+  const [attendance, setAttendance] = useState<AttendanceChoice>("accepts");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [keepsake, setKeepsake] = useState<KeepsakeResult | null>(null);
+
+  const handleRsvpSubmit = async (name: string, choice: AttendanceChoice) => {
+    setGuestName(name);
+    setAttendance(choice);
+    setModalOpen(true);
+    setIsGenerating(true);
+
+    try {
+      const [result] = await Promise.all([
+        renderKeepsakeCard(name),
+        new Promise((resolve) => window.setTimeout(resolve, 550)),
+      ]);
+      setKeepsake(result);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   return (
     <div className="app-shell">
@@ -28,6 +53,12 @@ export default function App() {
           <PhotoGallery />
           <CelebrationDetails />
           <LocationMapCard />
+          <RsvpSection
+            initialName={guestName}
+            initialAttendance={attendance}
+            isGenerating={isGenerating}
+            onSubmit={handleRsvpSubmit}
+          />
 
           <footer className="invitation-footer">
             <p className="invitation-footer__text">{INVITATION_COPY.footerCredit}</p>
@@ -44,6 +75,15 @@ export default function App() {
           </footer>
         </main>
       )}
+
+      <KeepsakeModal
+        isOpen={modalOpen}
+        isLoading={isGenerating}
+        guestName={guestName}
+        attendance={attendance}
+        keepsake={keepsake}
+        onClose={() => setModalOpen(false)}
+      />
     </div>
   );
 }
