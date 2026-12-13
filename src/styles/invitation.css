@@ -436,9 +436,9 @@
 .lace-card {
   position: relative;
   z-index: 2;
-  width: min(358px, 92vw);
+  width: min(324px, 85vw);
   max-width: 430px;
-  transform: translateX(-8%);
+  transform: translateX(-3.5%);
   filter: drop-shadow(0 12px 26px rgba(87, 56, 64, 0.14));
 }
 
@@ -463,7 +463,7 @@
 .lace-card__content {
   position: absolute;
   inset: 0;
-  padding: 17.5% 19.5% 11%;
+  padding: 17.5% 19.5% 11.5%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -518,20 +518,20 @@
 .lace-card__body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: clamp(10px, 2.8vw, 14px);
+  margin: auto 0;
 }
 
 .lace-card__body p {
   margin: 0;
-  font-size: clamp(11.8px, 3.1vw, 14.2px);
+  font-size: clamp(11.4px, 3vw, 14.2px);
   font-weight: 500;
-  line-height: 1.48;
+  line-height: 1.46;
   color: var(--ink-primary);
 }
 
 .lace-card__signoff {
-  margin-top: auto;
-  padding-top: 10px;
+  padding-top: 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
