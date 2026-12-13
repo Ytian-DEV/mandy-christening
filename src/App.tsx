@@ -41,16 +41,25 @@ export default function App() {
       return;
     }
 
+    // 1. Dissolve wax seal & hinge striped flap open (0ms - 520ms)
     setPhase("opening");
+    // 2. Pull full scalloped paper smoothly up out of the front V-pocket (520ms - 1440ms)
     timersRef.current.push(
       window.setTimeout(() => {
-        setPhase("emerging");
-      }, 920)
+        setPhase("pulling");
+      }, 520)
     );
+    // 3. Once 100% clear of the pocket, step paper forward and settle gently in front of envelope (1440ms - 2340ms)
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setPhase("settling");
+      }, 1440)
+    );
+    // 4. Reveal scrollable details below with zero hero shift (2340ms+)
     timersRef.current.push(
       window.setTimeout(() => {
         setPhase("opened");
-      }, 1720)
+      }, 2340)
     );
   };
 

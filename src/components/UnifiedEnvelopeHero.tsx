@@ -1,7 +1,7 @@
 import { EVENT_DETAILS, INVITATION_COPY } from "../data/invitation";
 import { ScallopedLacePaper } from "./ScallopedLacePaper";
 
-export type EnvelopePhase = "closed" | "opening" | "emerging" | "opened";
+export type EnvelopePhase = "closed" | "opening" | "pulling" | "settling" | "opened";
 
 interface UnifiedEnvelopeHeroProps {
   phase: EnvelopePhase;
@@ -16,39 +16,22 @@ export function UnifiedEnvelopeHero({ phase, onTriggerOpen }: UnifiedEnvelopeHer
       className={`hero-stage phase-${phase}`}
       aria-label="Mandyy's christening envelope and invitation letter"
     >
-      {/* Closed-state header — fades and collapses smoothly once opened */}
+      {/* Closed-state header & cues positioned cleanly around the closed envelope */}
       <header className="hero-stage__header" aria-hidden={!isClosed}>
         <p className="hero-stage__subheading">{INVITATION_COPY.subheading}</p>
         <p className="hero-stage__name">{INVITATION_COPY.childName}</p>
       </header>
 
-      {/* Single persistent Envelope + Scalloped Paper Assembly */}
+      {/* Flattened stacking context: paper slides physically BETWEEN back liner (z=1) and front pocket (z=4) */}
       <div className="envelope-assembly">
-        {/* Persistent Envelope Shell */}
-        <div
-          className={`env-shell ${isClosed ? "is-clickable" : ""}`}
-          role={isClosed ? "button" : undefined}
-          tabIndex={isClosed ? 0 : -1}
-          aria-label={isClosed ? "Tap to open Mandyy's christening invitation envelope" : undefined}
-          onClick={isClosed ? onTriggerOpen : undefined}
-          onKeyDown={
-            isClosed
-              ? (e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onTriggerOpen();
-                  }
-                }
-              : undefined
-          }
-        >
-          {/* Back interior with vertical dusty-blush linen stripes */}
-          <div className="env-back" aria-hidden="true">
-            <div className="env-back-liner" />
-          </div>
+        {/* 1. Back interior & striped liner (z=1) */}
+        <div className="env-layer env-back-layer" aria-hidden="true">
+          <div className="env-back-liner" />
+        </div>
 
-          {/* 3D Hinged Top Flap (rotates open on click to reveal striped liner) */}
-          <div className="env-flap-pivot" aria-hidden="true">
+        {/* 2. 3D Hinged Top Flap (z=6 closed -> z=1 once swung open) */}
+        <div className="env-layer env-flap-carrier" aria-hidden="true">
+          <div className="env-flap-pivot">
             <div className="env-flap-outer">
               <svg viewBox="0 0 320 128" width="100%" height="100%" preserveAspectRatio="none">
                 <path
@@ -87,24 +70,49 @@ export function UnifiedEnvelopeHero({ phase, onTriggerOpen }: UnifiedEnvelopeHer
               </svg>
             </div>
           </div>
+        </div>
 
-          {/* Front Pocket V-Folds */}
-          <div className="env-pocket-front" aria-hidden="true">
-            <svg viewBox="0 0 320 216" width="100%" height="100%" preserveAspectRatio="none">
-              <path d="M 2 2 L 160 116 L 2 214 Z" fill="#F8EEEF" stroke="#E4CED1" strokeWidth="0.9" />
-              <path d="M 318 2 L 160 116 L 318 214 Z" fill="#F5E9EB" stroke="#E4CED1" strokeWidth="0.9" />
-              <path
-                d="M 3 215 L 152 108 C 157 104 163 104 168 108 L 317 215 Z"
-                fill="#FBF5F6"
-                stroke="#E4CED1"
-                strokeWidth="0.9"
-              />
-            </svg>
-            <span className="env-dear-label">Dear Tita</span>
-          </div>
+        {/* 3. Single Persistent Scalloped Paper with embedded text (z=3 behind front pocket -> z=6 in front once clear) */}
+        <div className="paper-carrier">
+          <ScallopedLacePaper />
+        </div>
 
-          {/* Dusty-Rose Wax Seal */}
-          <div className="env-wax-seal" aria-hidden="true">
+        {/* 4. Opaque Front Pocket V-Folds (z=4 — masks lower letter cleanly during pull-out) */}
+        <div
+          className={`env-layer env-front-pocket ${isClosed ? "is-clickable" : ""}`}
+          role={isClosed ? "button" : undefined}
+          tabIndex={isClosed ? 0 : -1}
+          aria-label={isClosed ? "Tap to open Mandyy's christening invitation envelope" : undefined}
+          onClick={isClosed ? onTriggerOpen : undefined}
+          onKeyDown={
+            isClosed
+              ? (e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onTriggerOpen();
+                  }
+                }
+              : undefined
+          }
+        >
+          <svg viewBox="0 0 320 216" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 2 2 L 160 116 L 2 214 Z" fill="#F8EEEF" stroke="#E4CED1" strokeWidth="0.9" />
+            <path d="M 318 2 L 160 116 L 318 214 Z" fill="#F5E9EB" stroke="#E4CED1" strokeWidth="0.9" />
+            <path
+              d="M 3 215 L 152 108 C 157 104 163 104 168 108 L 317 215 Z"
+              fill="#FBF5F6"
+              stroke="#E4CED1"
+              strokeWidth="0.9"
+            />
+          </svg>
+          <span className="env-dear-label" aria-hidden="true">
+            Dear Tita
+          </span>
+        </div>
+
+        {/* 5. Dusty-Rose Wax Seal (z=7 — dissolves cleanly on click) */}
+        <div className="env-layer env-wax-seal-carrier" aria-hidden="true">
+          <div className="env-wax-seal">
             <svg viewBox="0 0 48 48" width="48" height="48">
               <path
                 d="M24 3 C31 2.5 39 6 43 13 C46.5 19.5 45.5 29 41.5 35.5 C37.5 42 30 45.5 22.5 45 C14.5 44.5 7 40.5 4 33 C1 25.5 3 16 8 10 C13 4 18 3.4 24 3 Z"
@@ -117,11 +125,6 @@ export function UnifiedEnvelopeHero({ phase, onTriggerOpen }: UnifiedEnvelopeHer
             </svg>
             <span className="wax-monogram">M</span>
           </div>
-        </div>
-
-        {/* Single Persistent Full-Detail Scalloped Lace Paper (with embedded text) */}
-        <div className="paper-carrier">
-          <ScallopedLacePaper />
         </div>
       </div>
 
